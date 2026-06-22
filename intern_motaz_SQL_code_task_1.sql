@@ -22,7 +22,9 @@ CourseName VARCHAR(100) NOT NULL,
 TeacherId INT NULL,
 StartDate DateTime NOT NULL,
 EndDate DateTime NOT NULL,
-SyllabusId INT NULL
+SyllabusId INT NULL,
+FOREIGN KEY (TeacherId) REFERENCES Users(UserId),
+FOREIGN KEY (SyllabusId) REFERENCES Syllabus(SyllabusId)
 );
 --Courses
 CREATE TABLE assignments (
@@ -32,7 +34,8 @@ AssignmentTitle VARCHAR(128) NOT NULL,
 Description TEXT NULL,
 Weight float NOT NULL,
 MaxGrade INT NOT NULL,
-DueDate DATE NOT NULL
+DueDate DATE NOT NULL,
+FOREIGN KEY (CourseId) REFERENCES courses(CourseId)
 );
 --comments
 CREATE TABLE Comments(
@@ -40,14 +43,18 @@ CommentId INT PRIMARY KEY,
 AssignmentId INT NOT NULL,
 CreatedByUserId INT not null, 
 CreatedDate DATETIME NOT NULL, 
-CommentContent TEXT NULL
+CommentContent TEXT NULL,
+FOREIGN KEY (AssignmentId) REFERENCES assignments(AssignmentId),
+FOREIGN KEY (CreatedByUserId) REFERENCES Users(UserId)
 );
 --Grades
 CREATE TABLE Grades (
 GradeId INT PRIMARY KEY, 
 AssignmentId INT NOT NULL, 
 StudentId INT NOT NULL, 
-Grade INT NULL
+Grade INT NULL,
+FOREIGN KEY (AssignmentId) REFERENCES assignments(AssignmentId),
+FOREIGN KEY (StudentId) REFERENCES Users(UserId)
 );
 --Insert Internes
 INSERT INTO Users ( UserId, UserName, FirstName, LastName, EmailAddress, PhoneNumber, Role)
@@ -161,7 +168,12 @@ SET Role = 'Teacher'
 WHERE UserId = 1;
 
 DELETE FROM Comments WHERE CommentId = 9;
-
+--new query
+SELECT 
+    c.CourseName, 
+    s.Description AS SyllabusDescription
+FROM courses c
+LEFT JOIN Syllabus s ON c.SyllabusId = s.SyllabusId;
 SELECT 
 Users.FirstName, 
 Users.LastName,
